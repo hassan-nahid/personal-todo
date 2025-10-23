@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+# Note Taking App
 
-First, run the development server:
+A personal note-taking web application built with Next.js App Router, NextAuth.js (credentials provider), MongoDB (Mongoose), and Tailwind CSS. The app supports user authentication, CRUD for notes, tagging, searching, and a basic rich-text editor based on contentEditable. It uses a lightweight shadcn-style component system for the UI.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+## Live Link
+
+Live demo: [https://personal-todo-ecru.vercel.app/](https://personal-todo-ecru.vercel.app/)
+
+Visit the link above to see the deployed application. If you deploy to a different host, replace this URL with your project's production URL.
+
+## Features
+
+- User registration and login (NextAuth Credentials provider)
+- Create, edit, view, and delete notes
+- Rich-text editing (contentEditable) with bold/italic/heading/list commands
+- Tags on notes and tag-based filtering
+- Search notes by title or content
+- Responsive UI with a sidebar and note list
+- API endpoints secured by session and ownership checks
+
+## Repo structure
+
+Important files and folders:
+
+- `app/` - Next.js App Router pages and API routes
+	- `app/(dashboard)/` - Auth-protected dashboard routes (notes list, create, edit, view)
+	- `app/api/notes/` - Notes CRUD API
+	- `app/api/tags/` - Tags endpoint
+	- `app/api/auth/` - NextAuth and registration endpoints
+- `components/` - Reusable UI and client components (NoteEditor, NotesListClient, NoteCard, ConfirmDialog, etc.)
+- `models/` - Mongoose models (`User.ts`, `Note.ts`)
+- `lib/auth.ts` - NextAuth options and credentials provider configuration
+- `components/ui/` - UI primitives (buttons, inputs, sidebar, etc.)
+
+## Environment
+
+Create a `.env.local` file in the project root with the following variables:
+
+```
+MONGODB_URI=your_mongodb_connection_string
+NEXTAUTH_SECRET=your_nextauth_secret_here
+NEXTAUTH_URL=http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `MONGODB_URI`: MongoDB connection string
+- `NEXTAUTH_SECRET`: A secure random string used by NextAuth
+- `NEXTAUTH_URL`: The base URL for your app (adjust for production)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Install & run (development)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Make sure you have Node 18+ installed. From the project root:
 
-## Learn More
+```bash
+# install deps
+npm install
 
-To learn more about Next.js, take a look at the following resources:
+# run the dev server
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open http://localhost:3000 in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+- `npm run dev` - Start Next.js dev server
+- `npm run build` - Build for production
+- `npm run start` - Start production server after build
+- `npx tsc --noEmit` - Run TypeScript checks
+- `npx eslint . --ext .ts,.tsx` - Run ESLint
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API reference
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `POST /api/auth/register` - Register a new user. Body: `{ name, email, password }`.
+- `POST /api/auth/[...nextauth]` - NextAuth endpoint for login (credentials provider).
+- `GET /api/notes` - Get notes for the authenticated user. Query params: `q` (search), `tag` (filter), `sort`.
+- `POST /api/notes` - Create a note. Body: `{ title, content, tags: string[] }`.
+- `GET /api/notes/:id` - Get a single note by id (ownership enforced).
+- `PUT /api/notes/:id` - Update a note (ownership enforced). Body: `{ title, content, tags: string[] }`.
+- `DELETE /api/notes/:id` - Delete a note (ownership enforced).
+- `GET /api/tags` - Get distinct tags for the authenticated user.
+
+All API endpoints require an authenticated session (except registration). The server sanitizes `content` on create/update using `sanitize-html`.
+
+## Development notes & known issues
+
+- Editor: Uses a lightweight `contentEditable` editor in `components/NoteEditor.tsx`. It supports basic formatting, but for production-grade editing (collaboration, history, advanced formatting) consider integrating a full editor like TipTap or React-Quill.
+- Hydration warnings: If you see hydration attribute mismatches like `cz-shortcut-listen` on `<body>`, this is commonly caused by browser extensions. Test in incognito with extensions disabled.
+- Linting/typechecks: Run `npx tsc --noEmit` and `npx eslint . --ext .ts,.tsx` to catch issues. There are a few lint rules to finish (e.g., avoid synchronous setState in effects, ensure no impure render functions).
+
+## Tests
+
+No automated tests are included yet. Recommended quick checks:
+
+- Register a user, sign in, create/edit/delete notes with tags, and test search/filtering.
+- Verify ownership checks by attempting to access another user's notes (should be forbidden).
+
+## Next improvements
+
+- Replace `contentEditable` editor with TipTap or React-Quill for stability and advanced features.
+- Add unit and end-to-end tests (Jest + Playwright / Cypress).
+- Add email verification and stronger auth hardening for production.
+- Add CI pipeline to run `tsc` and `eslint` on PRs.
+
+## Contributing
+
+Open an issue or PR with a clear description of the change. Follow the existing code style and run `npx tsc --noEmit` and `npx eslint` before submitting.
+
+---
+
+If you'd like, I can also:
+- Run `npx tsc --noEmit` and fix any errors now.
+- Integrate TipTap into `components/NoteEditor.tsx` and wire migrations for stored HTML.
+- Add minimal unit tests to check API ownership logic.
+
+Tell me which of those you'd like me to do next.
+
